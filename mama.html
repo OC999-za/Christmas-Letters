@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas, Mama</title>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; overflow-x: hidden;
+    font-family: Mulish, "Segoe UI", system-ui, sans-serif;
+    color: #f6f1df; background: #10292f; transition: color 2s;
+  }
+  .sky { position: fixed; inset: 0; opacity: 0; transition: opacity 2s; }
+  #dawn { background: linear-gradient(#10292f 45%, #8a5a5c 65%, #f0a868 85%); }
+  #day { background: linear-gradient(#a9d6e5, #fdf3d0 75%); }
+  .morning { color: #17352f; }
+  .morning #day { opacity: 1; }
+
+  main {
+    position: relative; flex: 1; width: min(100% - 40px, 680px);
+    margin: 0 auto; padding: 28px 0 16px; min-height: 320px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; text-align: center;
+  }
+  h1 {
+    font: 400 clamp(2rem, 7vw, 3.7rem)/1.12 "Young Serif", Georgia, serif;
+    text-wrap: balance;
+  }
+  #text { font-size: 1.2rem; line-height: 1.6; max-width: 32em; white-space: pre-line; }
+  .appear { animation: appear .8s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+
+  button { font: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #ffd977; outline-offset: -3px; }
+  #next {
+    padding: 13px 26px; border: 0; border-radius: 8px;
+    background: #ffd977; color: #17352f; font-weight: 700;
+  }
+  #next:focus-visible { outline-color: #17352f; }
+  [hidden] { display: none !important; }
+
+  .garden {
+    position: relative; overflow: hidden;
+    background: linear-gradient(transparent calc(100% - 74px), #1f5138 0);
+  }
+  #sun {
+    position: absolute; left: 50%; bottom: 74px; width: 200px; height: 200px;
+    margin-left: -100px; border-radius: 50%; background: #ffd977;
+    opacity: 0; transform: translateY(100%); transition: transform 3s ease-out, opacity 1s;
+  }
+  .morning #sun { opacity: 1; transform: translateY(12%); }
+  .house {
+    position: absolute; left: 50%; bottom: 73px; width: 170px;
+    transform: translateX(-50%);
+  }
+  #flowers {
+    position: relative; width: min(100% - 12px, 820px); margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  #little {
+    position: relative; background: #1f5138; padding-bottom: 8px;
+    display: flex; justify-content: center; gap: 28px;
+  }
+  .flower { padding: 0; border: 0; background: none; color: #f6f1df; font-weight: 700; }
+  .flower svg { display: block; width: 100%; height: clamp(160px, 30vh, 290px); }
+  .flower span { display: block; height: 54px; padding-top: 10px; }
+  #little .flower { width: 120px; }
+  #little .flower svg { height: 115px; }
+  #little .flower span { height: 38px; padding-top: 6px; }
+  .head { transform: scale(.3); transition: transform 1.4s cubic-bezier(.2, .9, .3, 1.1); }
+  .open .head { transform: scale(1); }
+  .flower:not(.open) .plant { animation: sway 3s ease-in-out infinite alternate; transform-origin: 50px 190px; }
+  @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" id="dawn"></div>
+<div class="sky" id="day"></div>
+
+<main aria-live="polite">
+  <h1 id="title">4 o'clock in the morning</h1>
+  <p id="text">The house is quiet and everyone is asleep. But one light is on, Mama, because you are already up and praying for us.
+
+Tap each flower to open it.</p>
+  <button id="next" hidden></button>
+</main>
+
+<div class="garden">
+  <div id="sun"></div>
+  <svg class="house" viewBox="0 0 180 120" aria-hidden="true">
+    <path d="M8 58L90 8l82 50h-14v62H22V58z" fill="#0b1c21"/>
+    <path d="M72 66h36v30H72z" fill="#ffd977"/>
+    <path d="M90 66v30M72 81h36" stroke="#0b1c21" stroke-width="3"/>
+  </svg>
+  <div id="flowers"></div>
+</div>
+<div id="little"></div>
+
+<script>
+/* ---------- EDIT YOUR WORDS HERE ---------- */
+const family = [
+  { name: "Bradley", flower: "protea",
+    title: "You prayed for us",
+    text: "Every morning at 4, before you did anything for yourself, you brought the four of us to God." },
+  { name: "Merlin", flower: "daisy",
+    title: "You prepared the way",
+    text: "By the time we woke up, you had the day ready, so that everything would go smoothly for us." },
+  { name: "Wesley", flower: "agapanthus",
+    title: "You raised us single-handedly",
+    text: "Four children and one mother. It was so much to carry, and you carried it with love." },
+  { name: "Given", flower: "cosmos",
+    title: "You showed us where to turn",
+    text: "You are always praying. By watching you, we learned to take everything to God." },
+  { name: "Blessing", flower: "coral", little: true,
+    title: "Your love reached Blessing",
+    text: "She finished creche this year, and next year she starts Grade 1. She goes with her grandmother's prayers around her." },
+  { name: "Keatlegile", flower: "violet", little: true,
+    title: "Your love reached Keatlegile",
+    text: "She is blooming in this garden too, in a family that was built on your prayers." }
+];
+
+const ending = [
+  { title: "Good morning, Mama",
+    text: "Look at your garden. Your children and your granddaughters are all in bloom, and it grew from your love and your prayers.",
+    button: "Our prayer for you" },
+  { title: "Today, we pray for you",
+    text: "Lord, thank You for Mama. Give her back all the love she poured into us. Give her rest, good health and joy, and let her see the fruit of every prayer she prayed at 4 in the morning. Amen.",
+    button: "One more thing" },
+  { title: "Merry Christmas, Mama",
+    text: "\u201CHer children rise up and call her blessed.\u201D\nProverbs 31:28, World English Bible\n\nWe love you,\nBradley, Merlin, Wesley and Given,\nwith your granddaughters, Blessing and Keatlegile",
+    button: "See it again" }
+];
+/* ------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+let page = -1;
+
+function say(title, text, button) {
+  $("title").textContent = title;
+  $("text").textContent = text;
+  $("next").hidden = !button;
+  $("next").textContent = button || "";
+  for (const el of [$("title"), $("text")]) {
+    el.classList.remove("appear");
+    void el.offsetWidth;
+    el.classList.add("appear");
+  }
+}
+
+/* A ring of petals around the centre of a flower */
+function ring(count, y, distance, rx, ry, colour, turn = 0) {
+  let out = "";
+  for (let i = 0; i < count; i++) {
+    out += `<ellipse cx="50" cy="${y - distance}" rx="${rx}" ry="${ry}" fill="${colour}"
+      transform="rotate(${i * 360 / count + turn} 50 ${y})"/>`;
+  }
+  return out;
+}
+const dot = (y, r, colour) => `<circle cx="50" cy="${y}" r="${r}" fill="${colour}"/>`;
+
+const blooms = {
+  protea: y => ring(14, y, 27, 6, 18, "#c73e68") + ring(12, y, 20, 5, 15, "#f08aa4", 13) + dot(y, 15, "#fbe3d3"),
+  daisy: y => ring(16, y, 25, 5, 17, "#f58a1f") + dot(y, 12, "#5a2d16"),
+  agapanthus: y => ring(16, y, 34, 6, 8, "#5b6fd6") + ring(12, y, 21, 6, 8, "#7f92ee", 15) + ring(6, y, 9, 6, 8, "#a9b7fa"),
+  cosmos: y => ring(8, y, 24, 11, 19, "#fff4f8") + ring(8, y, 15, 3, 9, "#eaa6c6") + dot(y, 9, "#f2b632"),
+  coral: y => ring(10, y, 27, 10, 17, "#ff7f6b") + ring(8, y, 15, 8, 12, "#ffb8a3", 20) + dot(y, 9, "#fff0c2"),
+  violet: y => ring(6, y, 24, 14, 20, "#a678de") + ring(6, y, 15, 5, 11, "#dcc4f7") + dot(y, 9, "#ffd34d")
+};
+const heights = [48, 68, 52, 74, 50, 58];
+
+family.forEach((person, i) => {
+  const y = heights[i], b = document.createElement("button");
+  b.className = "flower";
+  b.innerHTML = `<svg viewBox="0 0 100 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <g class="plant">
+      <path d="M50 ${y}V190" stroke="#4f9a5f" stroke-width="5"/>
+      <path d="M50 165Q20 160 16 128Q46 132 50 165M50 178Q80 172 84 144Q54 148 50 178" fill="#4f9a5f"/>
+      <g class="head" style="transform-origin:50px ${y}px">${blooms[person.flower](y)}</g>
+    </g></svg><span></span>`;
+  b.querySelector("span").textContent = person.name;
+  b.addEventListener("click", () => {
+    b.classList.add("open");
+    const count = document.querySelectorAll(".open").length;
+    const all = count === family.length;
+    if (page < 0) $("dawn").style.opacity = count / family.length;
+    say(person.title, person.text,
+      page >= 0 ? "Continue" : all ? "Let the morning in" : "");
+    scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $(person.little ? "little" : "flowers").append(b);
+});
+
+$("next").addEventListener("click", () => {
+  if ($("next").textContent === "See it again") {
+    location.reload();
+    return;
+  }
+  document.body.classList.add("morning");
+  page = Math.min(page + 1, ending.length - 1);
+  say(ending[page].title, ending[page].text, ending[page].button);
+});
+</script>
+</body>
+</html>

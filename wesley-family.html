@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas, Wesley, Katlego and Kea</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100svh; overflow-x: hidden;
+    font-family: Nunito, "Segoe UI", system-ui, sans-serif; font-weight: 600;
+    color: #14284b; background: #8fdcf0;
+  }
+  body.fly { touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  main {
+    position: relative; width: min(100% - 28px, 760px); margin: 0 auto;
+    min-height: 100vh; min-height: 100svh; padding: 36px 0 28px;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    text-align: center;
+  }
+  h1 {
+    font: 400 clamp(2rem, 7.5vw, 3.8rem)/1.1 "Titan One", "Arial Black", sans-serif;
+    text-wrap: balance;
+  }
+  #text { font-size: 1.2rem; line-height: 1.55; max-width: 30em; white-space: pre-line; }
+  #panel { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .card #panel {
+    margin: auto 0; padding: 34px clamp(20px, 6vw, 48px);
+    background: #fff; border-radius: 20px; border: 5px solid #14284b;
+  }
+  .fly h1 { font-size: 1.7rem; }
+
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 4px solid #14284b; outline-offset: 3px; }
+  #next {
+    padding: 13px 28px; border: 0; border-radius: 12px;
+    background: #14284b; color: #fff; font-weight: 800;
+  }
+  .fly #next { padding: 9px 16px; font-size: .95rem; }
+  #players {
+    margin-top: auto; width: 100%;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .player { padding: 0; border: 0; background: none; transition: transform .25s; }
+  .player:hover { transform: translateY(-8px); }
+  .player svg { display: block; width: 100%; height: clamp(150px, 34vh, 280px); }
+  .player:nth-child(2) svg { transform: translateY(-22px); }
+  .player span {
+    display: block; margin-top: 8px; padding: 8px 4px; border-radius: 12px;
+    background: #14284b; color: #fff; font-size: .9rem;
+  }
+  .player b { display: block; font-size: 1.15rem; font-weight: 800; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="canvas" aria-hidden="true"></canvas>
+<main>
+  <div id="panel" aria-live="polite">
+    <h1 id="title">Merry Christmas, Wesley, Katlego and Kea!</h1>
+    <p id="text"></p>
+    <button id="next" hidden></button>
+  </div>
+  <div id="players"></div>
+</main>
+
+<script>
+/* ---------- EDIT YOUR WORDS HERE ---------- */
+const players = [
+  { name: "Wesley", item: "coin", items: "coins", colours: ["#e4483d", "#ffd23f"],
+    title: "You got me into gaming!",
+    text: "You used to have your friends over to play PlayStation, and that's how I started to love it. Thank you for that, my brother. Now it's you, me and one controller each. Name the day!" },
+  { name: "Katlego", item: "heart", items: "hearts", colours: ["#7b3fc4", "#ff9ec4"],
+    title: "You're a star mom!",
+    text: "You're doing such a good job raising Kea. She's bright and she's caring, and you're a big part of that. I'm so glad you're in our family." },
+  { name: "Kea", item: "star", items: "gold stars", colours: ["#ff7a1a", "#2fc4b2"],
+    title: "1st place goes to Kea!",
+    text: "You're a top achiever in your grade! You're so clever, and you're like a sister to Blessing too. I'm very, very proud of you." }
+];
+const welcome = "Your balloons are ready. Who's flying first?";
+const allLanded = "Everyone has flown! Time for one last ride, all together.";
+const finale = {
+  title: "Merry Christmas, team!",
+  text: "Have a day full of food, games and laughter, and a new year full of wins.\n\nLove, Bradley"
+};
+const NEEDED = 5;   // How many each player must catch
+/* ------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SHAPE = "M-10 52C-22 34-42 22-42-4C-42-56 42-56 42-4C42 22 22 34 10 52Z";
+const HEART = "M0 14C-30-6-14-24 0-10C14-24 30-6 0 14Z";
+const STAR = "M0-18L5-6 18-5 8 3 11 16 0 9-11 16-8 3-18-5-5-6Z";
+
+let mode = "lobby", who = 0, caught = 0;
+let things = [], bits = [], spawn = 0, altitude = 0, began = 0;
+const balloon = { x: 0, y: 0, aim: 0 };
+
+/* ---------- Screens ---------- */
+function screen(newMode, title, text, button) {
+  mode = newMode;
+  document.body.className = newMode;
+  $("title").textContent = title;
+  $("text").textContent = text;
+  $("next").textContent = button || "";
+  $("next").hidden = !button;
+  $("players").hidden = newMode !== "lobby";
+  scrollTo(0, 0);
+}
+
+function lobby() {
+  const all = players.every(p => p.done);
+  screen("lobby", "Merry Christmas, Wesley, Katlego and Kea!",
+    all ? allLanded : welcome, all ? "Fly together" : "");
+}
+
+function takeOff(i) {
+  who = i; caught = 0; things = []; spawn = 0;
+  if (calm) return message();
+  balloon.x = balloon.aim = W / 2;
+  balloon.y = H + 120;
+  screen("fly", "", "Drag left and right, or use the arrow keys", "Skip to the message");
+  score();
+}
+
+function score() {
+  $("title").textContent = `${players[who].name}: ${caught} of ${NEEDED} ${players[who].items}`;
+}
+
+function message() {
+  const p = players[who];
+  p.done = true;
+  p.label.textContent = "Fly again";
+  things = [];
+  screen("card", p.title, p.text, "Back to the balloons");
+  confetti(60);
+}
+
+$("next").addEventListener("click", () => {
+  if (mode === "fly") message();
+  else if (mode === "lobby") {
+    began = performance.now();
+    screen("finale", finale.title, finale.text, "Play again");
+    confetti(140);
+  } else lobby();
+});
+
+players.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.className = "player";
+  b.innerHTML = `<svg viewBox="-46 -48 92 132" aria-hidden="true">
+    <path d="${SHAPE}" fill="${p.colours[0]}"/>
+    <path d="M-7 52C-52-8-12-43 0-43S52-8 7 52Z" fill="${p.colours[1]}"/>
+    <path d="M-3 52C-20-8-6-43 0-43S20-8 3 52Z" fill="${p.colours[0]}"/>
+    <path d="M-9 52V66M9 52V66" stroke="#6b4226" stroke-width="2"/>
+    <rect x="-12" y="65" width="24" height="16" rx="3" fill="#8a5a34"/>
+  </svg><span><b></b><i style="font-style:normal"></i></span>`;
+  b.querySelector("b").textContent = p.name;
+  p.label = b.querySelector("i");
+  p.label.textContent = "Player " + (i + 1);
+  b.addEventListener("click", () => takeOff(i));
+  $("players").append(b);
+});
+
+/* ---------- Steering ---------- */
+const keepIn = x => Math.max(45, Math.min(W - 45, x));
+for (const type of ["pointerdown", "pointermove"]) {
+  addEventListener(type, e => { if (mode === "fly") balloon.aim = keepIn(e.clientX); });
+}
+addEventListener("keydown", e => {
+  if (mode !== "fly") return;
+  if (e.key === "ArrowLeft") balloon.aim = keepIn(balloon.aim - 70);
+  if (e.key === "ArrowRight") balloon.aim = keepIn(balloon.aim + 70);
+});
+
+/* ---------- Drawing ---------- */
+const canvas = $("canvas"), c = canvas.getContext("2d");
+let W, H, before = 0;
+const clouds = Array.from({ length: 7 }, (_, i) => ({
+  x: Math.random(), y: i / 7, s: .6 + Math.random() * .7
+}));
+
+function resize() {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * ratio; canvas.height = H * ratio;
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+  balloon.aim = keepIn(balloon.aim);
+}
+
+function confetti(count) {
+  if (calm) return;
+  const colours = ["#e4483d", "#ffd23f", "#7b3fc4", "#ff9ec4", "#2fc4b2"];
+  for (let i = 0; i < count; i++) {
+    bits.push({ x: Math.random() * W, y: -Math.random() * H * .6,
+      v: 110 + Math.random() * 130, p: Math.random() * 6, colour: colours[i % 5] });
+  }
+}
+
+function drawBalloon(x, y, s, [one, two]) {
+  c.save();
+  c.translate(x, y); c.scale(s, s);
+  const shape = new Path2D(SHAPE);
+  c.fillStyle = one; c.fill(shape);
+  c.fillStyle = two; c.fill(new Path2D("M-7 52C-52-8-12-43 0-43S52-8 7 52Z"));
+  c.fillStyle = one; c.fill(new Path2D("M-3 52C-20-8-6-43 0-43S20-8 3 52Z"));
+  c.fillStyle = "#6b4226"; c.fillRect(-10, 52, 2, 14); c.fillRect(8, 52, 2, 14);
+  c.fillStyle = "#8a5a34"; c.fillRect(-12, 65, 24, 16);
+  c.restore();
+}
+
+function drawThing(t) {
+  c.save();
+  c.translate(t.x, t.y); c.scale(1.4, 1.4);
+  c.lineWidth = 2; c.strokeStyle = "#14284b";
+  let path;
+  if (players[who].item === "coin") { path = new Path2D(); path.arc(0, 0, 14, 0, 7); }
+  else path = new Path2D(players[who].item === "heart" ? HEART : STAR);
+  c.fillStyle = players[who].item === "heart" ? "#ff4f86" : "#ffd23f";
+  c.fill(path); c.stroke(path);
+  if (players[who].item === "coin") { c.beginPath(); c.arc(0, 0, 8, 0, 7); c.stroke(); }
+  c.restore();
+}
+
+function hill(colour, base, size, shift) {
+  c.fillStyle = colour;
+  c.beginPath(); c.moveTo(0, H);
+  for (let x = 0; x <= W + 20; x += 20) {
+    c.lineTo(x, H - base + Math.sin(x / 190 + shift) * size + altitude * H * .4);
+  }
+  c.lineTo(W, H); c.fill();
+}
+
+function frame(now) {
+  const dt = calm ? 0 : Math.min((now - before) / 1000, .05);
+  before = now;
+  const flying = mode === "fly";
+  altitude += ((mode === "lobby" ? 0 : mode === "finale" ? .3 : 1) - altitude) * (calm ? 1 : dt * 1.5);
+
+  const sky = c.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#6ccbe8"); sky.addColorStop(1, "#fff0c4");
+  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+
+  c.fillStyle = "rgba(255,255,255,.75)";
+  for (const k of clouds) {
+    k.y += dt * (flying ? .16 : .006);
+    if (k.y > 1.1) { k.y = -.1; k.x = Math.random(); }
+    const x = k.x * W, y = k.y * H, s = k.s * 34;
+    c.beginPath();
+    c.arc(x - s, y, s * .7, 0, 7); c.arc(x, y - s * .3, s, 0, 7); c.arc(x + s, y, s * .7, 0, 7);
+    c.fill();
+  }
+  hill("#7cc36a", 150, 34, 0);
+  hill("#4a9d5b", 80, 24, 2);
+
+  if (flying) {
+    balloon.x += (balloon.aim - balloon.x) * Math.min(dt * 7, 1);
+    balloon.y += (H * .72 - balloon.y) * Math.min(dt * 2.5, 1);
+    spawn -= dt;
+    if (spawn <= 0) {
+      const room = Math.min(W - 90, 640);
+      things.push({ x: W / 2 + (Math.random() - .5) * room, y: -30 });
+      spawn = .85;
+    }
+    for (const t of things) {
+      t.y += dt * 210;
+      if (Math.hypot(t.x - balloon.x, t.y - balloon.y) < 68) { t.gone = true; caught++; }
+    }
+    things = things.filter(t => !t.gone && t.y < H + 40);
+    things.forEach(drawThing);
+    drawBalloon(balloon.x, balloon.y, 1.25, players[who].colours);
+    if (caught >= NEEDED) message();
+    else score();
+  }
+
+  if (mode === "finale") {
+    const rise = calm ? 1 : 1 - Math.pow(1 - Math.min((now - began) / 3500, 1), 3);
+    const size = Math.min(1.7, W / 300, H / 480);
+    players.forEach((p, i) => {
+      const rest = H * (i === 1 ? .7 : .77);
+      const bob = calm ? 0 : Math.sin(now / 900 + i * 2) * 8;
+      drawBalloon(W / 2 + (i - 1) * Math.min(W * .31, 260), H + 150 - (H + 150 - rest) * rise + bob, size, p.colours);
+    });
+  }
+
+  for (const b of bits) {
+    b.y += b.v * dt;
+    c.fillStyle = b.colour;
+    c.fillRect(b.x + Math.sin(now / 400 + b.p) * 14, b.y, 9, 9);
+  }
+  bits = bits.filter(b => b.y < H + 20);
+  requestAnimationFrame(frame);
+}
+
+addEventListener("resize", resize);
+resize();
+lobby();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

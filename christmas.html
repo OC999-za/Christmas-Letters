@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas, Merlin and Blessing</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Limelight&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #17163a; --plum: #51294f; --ember: #d9683f;
+    --ground: #0e1020; --screen: #fff3d9; --ink: #2b1c33;
+    --bulb: #ffc95c; --berry: #a8283c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; overflow-x: hidden;
+    font-family: Figtree, "Segoe UI", system-ui, sans-serif;
+    color: var(--screen); background: var(--night);
+  }
+  .sky {
+    position: fixed; inset: 0;
+    background: linear-gradient(var(--night) 25%, var(--plum) 68%, var(--ember));
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .ground {
+    position: fixed; bottom: -70px; left: -10%; width: 120%; height: 125px;
+    background: var(--ground); border-radius: 50% 50% 0 0; pointer-events: none;
+  }
+  .people {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 260px; height: 150px; pointer-events: none;
+  }
+  main {
+    position: relative; width: min(100% - 32px, 720px);
+    margin: 0 auto; padding-bottom: 180px;
+  }
+  .lights { display: block; width: 100%; height: 90px; }
+  .lights circle { fill: var(--bulb); animation: glow 3s ease-in-out infinite alternate; }
+  .lights circle:nth-of-type(even) { fill: #ff8f70; animation-delay: -1.5s; }
+  @keyframes glow { from { opacity: .5; } to { opacity: 1; } }
+
+  .screen {
+    min-height: 330px; padding: 30px clamp(18px, 6vw, 56px);
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; text-align: center;
+    color: var(--ink); background: var(--screen);
+    border: 8px solid var(--ground); border-radius: 6px;
+    box-shadow: 0 0 80px rgba(255, 220, 150, .38);
+  }
+  h1 {
+    font: 400 clamp(1.9rem, 7.5vw, 3.4rem)/1.1 Limelight, Georgia, serif;
+    color: var(--berry); text-wrap: balance;
+  }
+  #text { font-size: 1.15rem; line-height: 1.6; max-width: 34em; white-space: pre-line; }
+  .appear { animation: appear .6s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+
+  button { font: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+  #next {
+    padding: 12px 26px; border: 0; border-radius: 6px;
+    background: var(--berry); color: #fff; font-weight: 600;
+  }
+  #movies { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #movies button {
+    padding: 10px 16px; border-radius: 6px; color: var(--ink);
+    background: transparent; border: 2px solid var(--plum); font-weight: 600;
+  }
+  #movies button[aria-pressed="true"] { background: var(--plum); color: #fff; }
+  #movies button.surprise { background: var(--bulb); border-color: var(--bulb); }
+  #treat { background: none; border: 0; color: var(--ink); font-weight: 600; }
+  #treat svg { display: block; margin: 0 auto 6px; }
+  [hidden] { display: none !important; }
+
+  .tickets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 24px; }
+  .ticket {
+    padding: 14px 10px; border: 0; border-radius: 6px;
+    background: var(--bulb); color: var(--ink);
+    border-left: 5px dotted var(--plum); transition: transform .2s;
+  }
+  .ticket:hover { transform: translateY(-3px); }
+  .ticket b { display: block; font: 400 1.25rem Limelight, Georgia, serif; }
+  .ticket span { font-size: .9rem; }
+  .ticket.seen { background: #ecd9b0; }
+  .foot { text-align: center; margin-top: 18px; }
+  #music {
+    padding: 10px 18px; border-radius: 6px; color: var(--screen);
+    background: rgba(14, 16, 32, .75); border: 1px solid var(--screen);
+  }
+  .foot p { margin-top: 10px; font-size: .95rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="canvas" aria-hidden="true"></canvas>
+<div class="ground"></div>
+
+<svg class="people" viewBox="0 0 260 150" aria-hidden="true">
+  <g fill="#0e1020">
+    <circle cx="100" cy="24" r="13"/>
+    <circle cx="100" cy="48" r="22"/>
+    <path d="M91 62h18v16c28 3 42 20 44 72H47c2-52 16-69 44-72z"/>
+    <circle cx="158" cy="72" r="9"/>
+    <circle cx="186" cy="72" r="9"/>
+    <circle cx="172" cy="84" r="17"/>
+    <path d="M165 96h14v9c18 3 26 16 27 45h-68c1-29 9-42 27-45z"/>
+    <path d="M195 116l19-18 7 7-20 24z"/>
+  </g>
+  <path d="M211 83h16l-8 23z" fill="#e0a458"/>
+  <circle cx="219" cy="77" r="10" fill="#ffb3c1"/>
+</svg>
+
+<main>
+  <!-- Lights, with the Christmas star in the middle -->
+  <svg class="lights" viewBox="0 0 720 90" aria-hidden="true">
+    <path d="M0 8Q180 88 360 38Q540 88 720 8" fill="none" stroke="#0e1020" stroke-width="3"/>
+    <circle cx="60" cy="33" r="7"/><circle cx="130" cy="52" r="7"/>
+    <circle cx="205" cy="60" r="7"/><circle cx="285" cy="55" r="7"/>
+    <circle cx="435" cy="55" r="7"/><circle cx="515" cy="60" r="7"/>
+    <circle cx="590" cy="52" r="7"/><circle cx="660" cy="33" r="7"/>
+    <path d="M360 0l6 32 26 8-26 8-6 40-6-40-26-8 26-8z" fill="#fff3d9"/>
+  </svg>
+
+  <section class="screen" aria-live="polite">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div id="movies" role="group" aria-label="Choose a movie" hidden></div>
+    <button id="treat" hidden>
+      <svg id="cone" width="110" height="130" viewBox="0 0 110 130" aria-hidden="true"></svg>
+      <span id="treatLabel"></span>
+    </button>
+    <button id="next" hidden></button>
+  </section>
+
+  <div class="tickets">
+    <button class="ticket" data-show="merlin"><b>Merlin</b><span>Admit one</span></button>
+    <button class="ticket" data-show="blessing"><b>Blessing</b><span>Also admits Peter</span></button>
+    <button class="ticket" data-show="movie"><b>Movie night</b><span>You choose the film</span></button>
+    <button class="ticket" data-show="both"><b>Together</b><span>The big finale</span></button>
+  </div>
+
+  <div class="foot">
+    <button id="music" aria-pressed="false">Play music</button>
+    <p id="hint">Tap the sky for fireworks</p>
+  </div>
+</main>
+
+<script>
+/* ---------- EDIT YOUR WORDS HERE ---------- */
+const FROM = "Bradley";
+
+const lobby = {
+  title: "Merry Christmas, Merlin and Blessing",
+  text: "Jesus is born, and your seats are saved. Pick a ticket to start the show."
+};
+
+const movieList = [
+  ["Minions", "Get ready for a lot of giggling."],
+  ["The Boss Baby", "Very small suit. Very big boss."],
+  ["Despicable Me", "Even a grumpy heart can melt."],
+  ["The Star", "The Christmas story, told by the animals."],
+  ["The Grinch", "Hide the presents, just in case."],
+  ["Sing", "Singing along is allowed."],
+  ["Paddington", "Best watched with a sandwich."],
+  ["Moana", "Off to the ocean we go!"]
+];
+
+const shows = {
+  merlin: [
+    { title: "Dear Merlin",
+      text: "Remember when we were young and watched movies together? Those are my favourite memories with you." },
+    { title: "You are a gift from God",
+      text: "You care so much about me and about every one of us in this family, even on the days that are hard for you. I see it, and I thank God for you." },
+    { title: "My prayer for you",
+      text: "May God give you rest, fill your heart with peace, and remind you every day how deeply you are loved. You never have to walk alone. I'm here too." },
+    { title: "Merry Christmas, my sister",
+      text: "Let's watch another movie together soon. I love you." }
+  ],
+  blessing: [
+    { title: "Starring Blessing",
+      text: "Also known as Peter. Why Peter? Nobody knows, not even me! At least it's a good Bible name." },
+    { title: "You graduated!",
+      text: "You finished creche this year, and next year you're going to Grade 1. I'm so proud of you, and God will be with you on your first day and every day after." },
+    { title: "Time for ice cream",
+      text: "A graduate needs a very tall one. How high can you go?", treat: true },
+    { title: "Merry Christmas, Peter!",
+      text: "Oops, I mean Blessing. That name is perfect, because you really are one. I love you lots!" }
+  ],
+  movie: [
+    { title: "What are we watching?",
+      text: "Choose tonight's Christmas movie, or let the projector decide.", movies: true }
+  ],
+  both: [
+    { title: "The best news of all",
+      text: "\u201CFor there is born to you today, in David\u2019s city, a Savior who is Christ the Lord.\u201D\nLuke 2:11, World English Bible" },
+    { title: "To the two of you",
+      text: "May your home be full of God's love, joy and peace today and all through the new year.", showPick: true },
+    { title: "Merry Christmas!",
+      text: "Love,\n" + FROM, finale: true }
+  ]
+};
+/* ------------------------------------------ */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let show = null, step = 0, scoops = 1, picked = null;
+
+function render(scene, button) {
+  $("title").textContent = scene.title;
+  $("text").textContent = scene.text +
+    (scene.showPick && picked ? "\n\nTonight's movie: " + picked : "");
+  $("next").hidden = !button;
+  $("next").textContent = button || "";
+  $("treat").hidden = !scene.treat;
+  $("movies").hidden = !scene.movies;
+  if (scene.treat) { scoops = 1; drawCone(); }
+  if (scene.movies) markMovie();
+  for (const el of [$("title"), $("text")]) {
+    el.classList.remove("appear");
+    void el.offsetWidth;
+    el.classList.add("appear");
+  }
+  if (scene.finale) finale();
+}
+
+function renderStep() {
+  const last = step === shows[show].length - 1;
+  render(shows[show][step], last ? "Back to the tickets" : "Next");
+}
+
+document.querySelectorAll(".ticket").forEach(ticket => {
+  ticket.addEventListener("click", () => {
+    show = ticket.dataset.show;
+    step = 0;
+    ticket.classList.add("seen");
+    renderStep();
+    document.querySelector(".screen").scrollIntoView({
+      behavior: calm ? "auto" : "smooth", block: "center"
+    });
+  });
+});
+
+$("next").addEventListener("click", () => {
+  if (step < shows[show].length - 1) { step++; renderStep(); }
+  else { show = null; render(lobby); }
+});
+
+/* Movie picker */
+function markMovie() {
+  $("movies").querySelectorAll("[data-movie]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.movie === picked)));
+}
+function pickMovie([name, line]) {
+  picked = name;
+  $("title").textContent = name;
+  $("text").textContent = "Now showing! " + line;
+  markMovie();
+}
+for (const movie of movieList) {
+  const b = document.createElement("button");
+  b.textContent = b.dataset.movie = movie[0];
+  b.addEventListener("click", () => pickMovie(movie));
+  $("movies").append(b);
+}
+const surprise = document.createElement("button");
+surprise.className = "surprise";
+surprise.textContent = "Surprise us";
+surprise.addEventListener("click", () => {
+  const others = movieList.filter(m => m[0] !== picked);
+  pickMovie(others[Math.floor(Math.random() * others.length)]);
+});
+$("movies").append(surprise);
+
+/* Ice cream */
+function drawCone() {
+  const colours = ["#ffb3c1", "#8a5a44", "#fffaf0", "#9ed8b5", "#ffd166", "#b79ced"];
+  let art = '<path d="M35 82h40l-20 46z" fill="#e0a458" stroke="#2b1c33" stroke-width="2"/>';
+  for (let i = 0; i < scoops; i++) {
+    art += `<circle cx="${55 + (i % 2 ? 3 : -3)}" cy="${76 - i * 12}" r="${20 - i * 1.7}"
+      fill="${colours[i]}" stroke="#2b1c33" stroke-width="2"/>`;
+  }
+  $("cone").innerHTML = art;
+  $("treatLabel").textContent = scoops < 6
+    ? "Tap to add a scoop"
+    : "Six scoops! Tap to eat it all";
+}
+$("treat").addEventListener("click", () => {
+  scoops = scoops < 6 ? scoops + 1 : 1;
+  drawCone();
+});
+
+/* Stars and fireworks */
+const canvas = $("canvas"), c = canvas.getContext("2d");
+let W, H, stars = [], sparks = [];
+
+function resize() {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * ratio; canvas.height = H * ratio;
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+  stars = Array.from({ length: 110 }, () => ({
+    x: Math.random() * W, y: Math.random() * H * .65,
+    r: Math.random() * 1.3 + .4, p: Math.random() * 6
+  }));
+  if (calm) draw(0);
+}
+
+function burst(x, y) {
+  if (calm || sparks.length > 700) return;
+  const colours = ["#ffc95c", "#ff8f70", "#ffb3c1", "#9ed8b5", "#fff3d9"];
+  const colour = colours[Math.floor(Math.random() * colours.length)];
+  for (let i = 0; i < 60; i++) {
+    const angle = Math.random() * Math.PI * 2, speed = Math.random() * 4 + 1;
+    sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, colour });
+  }
+}
+
+function draw(time) {
+  c.clearRect(0, 0, W, H);
+  c.fillStyle = "#fff3d9";
+  for (const s of stars) {
+    c.globalAlpha = calm ? .7 : .55 + Math.sin(time / 900 + s.p) * .35;
+    c.beginPath(); c.arc(s.x, s.y, s.r, 0, 7); c.fill();
+  }
+  sparks = sparks.filter(s => s.life > 0);
+  for (const s of sparks) {
+    s.x += s.vx; s.y += s.vy;
+    s.vx *= .98; s.vy = s.vy * .98 + .035;
+    s.life -= .014;
+    c.globalAlpha = Math.max(s.life, 0);
+    c.fillStyle = s.colour;
+    c.beginPath(); c.arc(s.x, s.y, 2.3, 0, 7); c.fill();
+  }
+  c.globalAlpha = 1;
+  if (!calm) requestAnimationFrame(draw);
+}
+
+function finale() {
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      const side = i % 2 ? .8 : .05;
+      burst(W * (side + Math.random() * .15), H * (.1 + Math.random() * .4));
+    }, i * 380);
+  }
+}
+
+document.addEventListener("click", e => {
+  if (!e.target.closest("button, .screen")) burst(e.clientX, e.clientY);
+});
+addEventListener("resize", resize);
+
+/* Silent Night, played like a music box: [note, beats] */
+const G = 392, A = 440, B = 493.88, C = 523.25, D = 587.33, E5 = 659.25,
+      F5 = 698.46, E = 329.63, F = 349.23, D4 = 293.66, C4 = 261.63;
+const silent = [[G,1.5],[A,.5],[G,1],[E,3]];
+const mother = [[A,2],[A,1],[C,1.5],[B,.5],[A,1], ...silent];
+const tune = [
+  ...silent, ...silent,
+  [D,2],[D,1],[B,3],[C,2],[C,1],[G,3],
+  ...mother, ...mother,
+  [D,2],[D,1],[F5,1.5],[D,.5],[B,1],[C,3],[E5,3],
+  [C,1.5],[G,.5],[E,1],[G,1.5],[F,.5],[D4,1],[C4,6]
+];
+let audio = null, loopTimer;
+
+function playTune() {
+  let at = audio.currentTime + .1;
+  const start = at;
+  for (const [note, beats] of tune) {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    const length = beats * .55;
+    osc.type = "triangle";
+    osc.frequency.value = note;
+    gain.gain.setValueAtTime(.0001, at);
+    gain.gain.exponentialRampToValueAtTime(.13, at + .03);
+    gain.gain.exponentialRampToValueAtTime(.0001, at + length + .5);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(at); osc.stop(at + length + .55);
+    at += length;
+  }
+  loopTimer = setTimeout(playTune, (at - start + 1) * 1000);
+}
+
+$("music").addEventListener("click", () => {
+  if (audio) {
+    clearTimeout(loopTimer);
+    audio.close();
+    audio = null;
+  } else {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    playTune();
+  }
+  $("music").textContent = audio ? "Stop music" : "Play music";
+  $("music").setAttribute("aria-pressed", String(!!audio));
+});
+
+if (calm) $("hint").hidden = true;
+render(lobby);
+resize();
+if (!calm) requestAnimationFrame(draw);
+</script>
+</body>
+</html>
+</html>
